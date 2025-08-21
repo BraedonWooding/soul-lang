@@ -205,7 +205,37 @@ pub struct Lexer<'a> {
     pub codepoint_offset: usize,
 
     chars: std::iter::Peekable<std::str::Chars<'a>>,
-    balancing_state: std::collections::HashMap<char, BalancingDepthType>,
+    balancing_state: BalancingState,
+}
+
+#[derive(Debug, Clone)]
+pub struct BalancingState {
+    pub bracket: BalancingDepthType,
+    pub brace: BalancingDepthType,
+    pub paren: BalancingDepthType,
+}
+
+impl BalancingState {
+    pub fn lookup_mut(&mut self, c: &char) -> &mut BalancingDepthType {
+        match c {
+            '{' => &mut self.brace,
+            '}' => &mut self.brace,
+            '[' => &mut self.bracket,
+            ']' => &mut self.bracket,
+            '(' => &mut self.paren,
+            ')' => &mut self.paren,
+            _ => panic!("Unexpected character"),
+        }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.bracket == 0 && self.brace == 0 && self.paren == 0
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (char, BalancingDepthType)> {
+        let iter = vec![('{', self.brace), ('[', self.bracket), ('(', self.paren)];
+        iter.into_iter()
+    }
 }
 
 macro_rules! try_consume {
@@ -294,7 +324,11 @@ impl<'a> Lexer<'a> {
             codepoint_offset: 0,
 
             chars: chars.chars().peekable(),
-            balancing_state: std::collections::HashMap::new(),
+            balancing_state: BalancingState {
+                bracket: 0,
+                brace: 0,
+                paren: 0,
+            },
         }
     }
 
@@ -313,32 +347,18 @@ impl<'a> Lexer<'a> {
     }
 
     fn push_symbol(&mut self, c: &char) -> BalancingDepthType {
-        if let Some(v) = self.balancing_state.get_mut(&c) {
-            *v += 1;
-            *v - 1
-        } else {
-            self.balancing_state.insert(*c, 1);
-            0
-        }
+        let v: &mut i32 = self.balancing_state.lookup_mut(&c);
+        *v += 1;
+        *v - 1
     }
 
     fn pop_symbol(&mut self, c: &char) -> Result<BalancingDepthType, LexerErrorWithContext> {
-        if let Some(v) = self.balancing_state.get_mut(&Lexer::map_balance(&c)) {
-            // when they drop the experimental feature to let 'let' happen with 'if' statements
-            // in the year 3090 we can finally make this nice.
-            if *v >= 1 {
-                *v -= 1;
-                Ok(*v)
-            } else {
-                Err(LexerErrorWithContext {
-                    error: LexerError::MisbalancedSymbol {
-                        symbol: *c,
-                        open: Lexer::map_balance(&c),
-                    },
-                    line: self.cur_line,
-                    col: self.cur_col,
-                })
-            }
+        let v: &mut i32 = self.balancing_state.lookup_mut(&Lexer::map_balance(&c));
+        // when they drop the experimental feature to let 'let' happen with 'if' statements
+        // in the year 3090 we can finally make this nice.
+        if *v >= 1 {
+            *v -= 1;
+            Ok(*v)
         } else {
             Err(LexerErrorWithContext {
                 error: LexerError::MisbalancedSymbol {
@@ -649,11 +669,11 @@ impl<'a> Lexer<'a> {
         // Check if we have any unbalanced symbols
         if !self.balancing_state.is_empty() {
             for (symbol, depth) in self.balancing_state.iter() {
-                if *depth > 0 {
+                if depth > 0 {
                     errors.push(LexerErrorWithContext {
                         error: LexerError::MisbalancedSymbol {
-                            symbol: *symbol,
-                            open: Lexer::map_balance(symbol),
+                            symbol: symbol,
+                            open: Lexer::map_balance(&symbol),
                         },
                         line: self.cur_line,
                         col: self.cur_col,

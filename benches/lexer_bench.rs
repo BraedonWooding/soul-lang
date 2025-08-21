@@ -79,7 +79,7 @@ func main() -> int {
 fn bench_lexer(c: &mut Criterion) {
     let mut group = c.benchmark_group("lexer_scaling");
 
-    for size in [1_000].iter() {
+    for size in [10_000].iter() {
         let source = generate_test_code(*size);
         group.throughput(Throughput::Bytes(*size as u64));
 

@@ -32,4 +32,15 @@ enum Option<T> {
 
 ### Lexer
 
-Our lexer currently runs at ~56 MiB/s.
+- Originally sat at ~56 MiB/s
+- Got a ~8% win to ~60 MiB/s by swapping a dictionary for an unrolled struct of balancing state.
+
+Our lexer currently runs at ~60 MiB/s.  In other words given an average line length of 80 characters we can parse around ~800,000 lines per second.  Acceptable for now, the flamegraph below shows the current lexer performance;
+
+[Flamegraph](./flamegraph.svg)
+> note: flamegraph taken on debug so it's not representative on release performance but is easier to investigate.
+
+Areas to improve;
+1. Operators are relatively expensive at 10%; we can probably get Rust to generate a hard coded search tree (i.e. nested if statements) easily enough.
+2. We have a dictionary for our balancing state, it's probably much cheaper just to unroll that into some manual ints. -> **done** already, got us ~8% win.
+3. Removing the concept of "peek", we are probably better loading the entire thing into memory so that we can don't have to push onto strings (which is not cheap since it requires reallocations).
