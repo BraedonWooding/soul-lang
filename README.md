@@ -44,3 +44,5 @@ Areas to improve;
 1. Operators are relatively expensive at 10%; we can probably get Rust to generate a hard coded search tree (i.e. nested if statements) easily enough.
 2. We have a dictionary for our balancing state, it's probably much cheaper just to unroll that into some manual ints. -> **done** already, got us ~8% win.
 3. Removing the concept of "peek", we are probably better loading the entire thing into memory so that we can don't have to push onto strings (which is not cheap since it requires reallocations).
+
+Our lexing does slightly higher complexity than some other lexers since it forms compound operators and does number hint parsing (a hint indicates that it's likely to be able to be parsed directly as that kind without any more processing).
