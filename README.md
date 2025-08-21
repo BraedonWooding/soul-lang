@@ -27,3 +27,9 @@ enum Option<T> {
     Some(T)
 }
 ```
+
+## Performance Stats
+
+### Lexer
+
+Our lexer currently runs at ~56 MiB/s.

@@ -3,6 +3,7 @@ use log::{debug, error, info, warn};
 use std::fs::File;
 use std::io::Write;
 use std::path::PathBuf;
+use std::time::Instant;
 
 pub mod compiler;
 
@@ -183,7 +184,13 @@ fn compile_file(file: &PathBuf, debug_flags: &[DebugFlag]) {
 
     // Let's then lex it
     let mut lexer = compiler::lexer::Lexer::new(&file_content);
+
+    debug!("Starting lexer...");
+    let lexer_start = Instant::now();
     let tokens = lexer.collect_results();
+    let lexer_duration = lexer_start.elapsed();
+    info!("Lexer completed in {:.2?}", lexer_duration);
+
     // Let's process any errors
     if !tokens.1.is_empty() {
         for error in tokens.1 {
