@@ -4,7 +4,6 @@ extern crate lazy_static;
 
 use colored::Colorize;
 use lazy_static::lazy_static;
-use log::debug;
 use thiserror::Error;
 
 #[macro_export]
@@ -535,8 +534,6 @@ impl<'a> Lexer<'a> {
         let start_line = self.cur_line;
         // -1 because we already have a char
         let start_col = self.cur_col - 1;
-
-        debug!("Transforming char '{}' at {}:{}", c, start_line, start_col);
 
         match c {
             '(' | '[' | '{' => Ok(Token {

@@ -34,6 +34,7 @@ enum Option<T> {
 
 - Originally sat at ~56 MiB/s
 - Got a ~8% win to ~60 MiB/s by swapping a dictionary for an unrolled struct of balancing state.
+- Got a ~2% win to ~61.5 MiB/s by removing a log that was accidentally inserted
 
 Our lexer currently runs at ~60 MiB/s.  In other words given an average line length of 80 characters we can parse around ~800,000 lines per second.  Acceptable for now, the flamegraph below shows the current lexer performance;
 
