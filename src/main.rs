@@ -1,11 +1,13 @@
 use clap::{Parser, ValueEnum};
 use log::{debug, error, info, warn};
-use std::fs::File;
+use soul_lib::compiler::tokens::lexer::Lexer;
+use soul_lib::compiler::tokens::{Token, TokenType};
+use std::fs::{self, File, read_to_string};
 use std::io::Write;
 use std::path::PathBuf;
 use std::time::Instant;
 
-pub mod compiler;
+extern crate soul_lib;
 
 #[derive(Debug, Clone, ValueEnum, PartialEq)]
 pub enum DebugFlag {
@@ -130,7 +132,7 @@ fn init_logger(args: &Args) {
     builder.init();
 }
 
-fn reproduce_file(file: &PathBuf, tokens: &Vec<compiler::lexer::Token>) {
+fn reproduce_file(file: &PathBuf, tokens: &Vec<Token>) {
     // Place files in build/
     let lexer_out_filename = format!(
         "build/{}.lexer.soul",
@@ -147,7 +149,7 @@ fn reproduce_file(file: &PathBuf, tokens: &Vec<compiler::lexer::Token>) {
 
     for token in tokens {
         // Skip EOF tokens as they don't represent actual content
-        if matches!(token.kind, compiler::lexer::TokenType::EOF) {
+        if matches!(token.kind, TokenType::EOF) {
             break;
         }
 
@@ -180,10 +182,10 @@ fn compile_file(file: &PathBuf, debug_flags: &[DebugFlag]) {
     info!("Starting compilation...");
 
     // Load file
-    let file_content = std::fs::read_to_string(file).expect("Failed to read source file");
+    let file_content = read_to_string(file).expect("Failed to read source file");
 
     // Let's then lex it
-    let mut lexer = compiler::lexer::Lexer::new(&file_content);
+    let mut lexer = Lexer::new(&file_content);
 
     debug!("Starting lexer...");
     let lexer_start = Instant::now();
@@ -204,7 +206,7 @@ fn compile_file(file: &PathBuf, debug_flags: &[DebugFlag]) {
         debug!("Lexer output:");
 
         // mkdir build/ if it doesn't exist
-        std::fs::create_dir_all("build").expect("Failed to create build directory");
+        fs::create_dir_all("build").expect("Failed to create build directory");
 
         if debug_flags.contains(&DebugFlag::File) {
             debug!("Writing lexer tokens to lexer.out...");

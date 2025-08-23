@@ -22,7 +22,7 @@ struct Record {
 }
 
 # And of course ADTs
-enum Option<T> {
+enum Option[T] {
     None,
     Some(T)
 }
@@ -35,6 +35,7 @@ enum Option<T> {
 - Originally sat at ~56 MiB/s
 - Got a ~8% win to ~60 MiB/s by swapping a dictionary for an unrolled struct of balancing state.
 - Got a ~2% win to ~61.5 MiB/s by removing a log that was accidentally inserted
+- Got a ~-2% loss to ~60 MiB/s due to introducing interning into the lexer, we only intern identifiers and the loss that we have here will be offset by a parser win when doing comparisons.
 
 Our lexer currently runs at ~60 MiB/s.  In other words given an average line length of 80 characters we can parse around ~800,000 lines per second.  Acceptable for now, the flamegraph below shows the current lexer performance;
 

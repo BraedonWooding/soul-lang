@@ -1,6 +1,7 @@
-use criterion::{BenchmarkId, Criterion, Throughput, black_box, criterion_group, criterion_main};
-use soul_lang::compiler::lexer::Lexer;
-use std::time::Duration;
+use criterion::{BenchmarkId, Criterion, Throughput, criterion_group, criterion_main};
+use soul_lib::compiler::tokens::lexer::Lexer;
+extern crate soul_lib;
+use std::{hint::black_box, time::Duration};
 
 // Generate test source code of various sizes
 fn generate_test_code(size: usize) -> String {
